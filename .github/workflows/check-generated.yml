@@ -1,0 +1,29 @@
+name: Check generated files
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  generated:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: npm ci
+      - name: Regenerate
+        run: |
+          python3 tools/build_schemas.py
+          node tools/build_validators.mjs
+      - name: Fail stale
+        run: git diff --exit-code -- schemas
